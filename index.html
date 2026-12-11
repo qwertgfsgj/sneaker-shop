@@ -4,66 +4,129 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>KICKS VAULT</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://telegram.org"></script>
     <style>
         :root {
             --bg: #0b0b0e;
             --card: #15151c;
             --accent: #00f0ff;
             --grad: linear-gradient(135deg, #00f0ff 0%, #7000ff 100%);
+            --gold: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
             --text: #ffffff;
             --muted: #8e8e9a;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-        body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 80px; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-        .logo { font-size: 22px; font-weight: 900; letter-spacing: 1.5px; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .badge { background: rgba(0, 240, 255, 0.12); color: var(--accent); padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
-        .filters { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; scrollbar-width: none; }
-        .filter-btn { background: var(--card); border: 1px solid #252532; color: var(--muted); padding: 8px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+        body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 85px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .logo { font-size: 21px; font-weight: 900; letter-spacing: 1.5px; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .bonus-pill { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .filters { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; scrollbar-width: none; }
+        .filter-btn { background: var(--card); border: 1px solid #252532; color: var(--muted); padding: 8px 15px; border-radius: 12px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
         .filter-btn.active { background: var(--grad); color: #fff; border-color: transparent; }
         .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .card { background: var(--card); border-radius: 18px; padding: 12px; border: 1px solid #232330; display: flex; flex-direction: column; justify-content: space-between; }
-        .sneaker-banner { width: 100%; height: 105px; border-radius: 12px; margin-bottom: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 36px; position: relative; overflow: hidden; }
-        .tag { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.55); font-size: 10px; padding: 3px 7px; border-radius: 8px; font-weight: 700; color: #fff; }
+        .sneaker-banner { width: 100%; height: 95px; border-radius: 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; font-size: 36px; position: relative; }
+        .tag { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.6); font-size: 10px; padding: 3px 7px; border-radius: 8px; font-weight: 700; color: #fff; }
         .brand { font-size: 11px; color: var(--accent); text-transform: uppercase; font-weight: 800; }
         .title { font-size: 14px; font-weight: 700; margin: 4px 0; line-height: 1.25; }
         .price { font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 10px; }
         .btn-select { width: 100%; padding: 10px; border-radius: 11px; border: none; background: #242432; color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 100; align-items: flex-end; }
+        .game-box { background: var(--card); border: 1px solid #262636; border-radius: 22px; padding: 22px; text-align: center; margin-top: 10px; }
+        .roulette-display { background: #0e0e14; border: 2px solid #2c2c3e; border-radius: 16px; padding: 24px 10px; margin: 18px 0; font-size: 28px; font-weight: 900; color: var(--accent); letter-spacing: 1px; }
+        .btn-gold { width: 100%; padding: 15px; border-radius: 14px; border: none; background: var(--gold); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; }
+        .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
+        .profile-card { background: var(--card); border: 1px solid #262636; border-radius: 22px; padding: 20px; margin-bottom: 14px; }
+        .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+        .stat-box { background: #1c1c26; padding: 14px; border-radius: 14px; text-align: center; }
+        .stat-val { font-size: 22px; font-weight: 900; color: var(--accent); }
+        .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #121218; border-top: 1px solid #242430; display: flex; justify-content: space-around; padding: 10px 0 14px; z-index: 90; }
+        .nav-item { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+        .nav-item.active { color: var(--accent); }
+        .nav-icon { font-size: 20px; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 100; align-items: flex-end; }
         .modal.open { display: flex; }
-        .modal-content { background: #16161f; width: 100%; border-radius: 24px 24px 0 0; padding: 24px 20px; border-top: 1px solid #2e2e3d; }
-        .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
-        .size-btn { background: #22222e; border: 1px solid #323242; color: #fff; padding: 11px; border-radius: 10px; font-weight: 700; text-align: center; cursor: pointer; }
-        .size-btn.selected { border-color: var(--accent); background: rgba(0, 240, 255, 0.16); color: var(--accent); }
-        input { width: 100%; background: #22222e; border: 1px solid #343446; padding: 14px; border-radius: 12px; color: #fff; font-size: 14px; margin-bottom: 12px; outline: none; }
+        .modal-content { background: #16161f; width: 100%; border-radius: 24px 24px 0 0; padding: 22px 18px; border-top: 1px solid #2e2e3d; max-height: 92vh; overflow-y: auto; }
+        .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 14px; }
+        .size-btn, .pay-btn { background: #22222e; border: 1px solid #323242; color: #fff; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 12px; text-align: center; cursor: pointer; }
+        .size-btn.selected, .pay-btn.selected { border-color: var(--accent); background: rgba(0, 240, 255, 0.16); color: var(--accent); }
+        .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 12px; }
+        input[type="text"] { width: 100%; background: #22222e; border: 1px solid #343446; padding: 13px; border-radius: 12px; color: #fff; font-size: 14px; margin-bottom: 12px; outline: none; }
         .btn-primary { width: 100%; padding: 15px; border-radius: 14px; border: none; background: var(--grad); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; }
         .close-modal { float: right; color: var(--muted); font-size: 22px; cursor: pointer; }
+        .bonus-check { display: flex; align-items: center; gap: 8px; background: #1f1f2b; padding: 10px 12px; border-radius: 12px; margin-bottom: 12px; font-size: 13px; }
     </style>
 </head>
 <body>
 
 <div class="header">
     <div class="logo">KICKS VAULT</div>
-    <div class="badge">ORIGINAL 100%</div>
+    <div class="bonus-pill">💎 <span id="headerBonus">0</span> Б</div>
 </div>
 
-<div class="filters">
-    <button class="filter-btn active" onclick="filterItems('all', this)">Все модели</button>
-    <button class="filter-btn" onclick="filterItems('Nike', this)">Nike</button>
-    <button class="filter-btn" onclick="filterItems('Jordan', this)">Jordan</button>
-    <button class="filter-btn" onclick="filterItems('NB', this)">New Balance</button>
+<div id="tab-catalog" class="tab-content active">
+    <div class="filters">
+        <button class="filter-btn active" onclick="filterItems('all', this)">Все модели</button>
+        <button class="filter-btn" onclick="filterItems('Nike', this)">Nike</button>
+        <button class="filter-btn" onclick="filterItems('Jordan', this)">Jordan</button>
+        <button class="filter-btn" onclick="filterItems('NB', this)">New Balance</button>
+    </div>
+    <div class="grid" id="catalog"></div>
 </div>
 
-<div class="grid" id="catalog"></div>
+<div id="tab-game" class="tab-content">
+    <div class="game-box">
+        <div style="font-size: 13px; color: var(--accent); font-weight: 800;">ЕЖЕДНЕВНЫЙ КЕЙС СКИДОК</div>
+        <h2 style="margin-top: 6px;">Выбей бонусы на пару</h2>
+        <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">1 бонус = 1 ₽ скидки при заказе. Доступно 1 раз в 24 часа.</p>
+        <div class="roulette-display" id="rouletteBox">🎁 +??? Б</div>
+        <button class="btn-gold" id="spinBtn" onclick="playGame()">Испытать удачу</button>
+        <div id="cooldownText" style="font-size: 12px; color: var(--muted); margin-top: 10px;"></div>
+    </div>
+</div>
+
+<div id="tab-profile" class="tab-content">
+    <div class="profile-card">
+        <div style="font-size: 12px; color: var(--muted);">КЛИЕНТ КЛУБА KICKS VAULT</div>
+        <h2 id="userNameDisplay" style="margin-top: 4px;">Покупатель</h2>
+        <div class="stat-row">
+            <div class="stat-box">
+                <div class="stat-val" id="confirmedOrders">0</div>
+                <div class="stat-lbl">Выкуплено пар</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-val" style="color: #fbbf24;" id="profileBonus">0 ₽</div>
+                <div class="stat-lbl">Бонусный баланс</div>
+            </div>
+        </div>
+    </div>
+    <div style="background: var(--card); border: 1px solid #232330; border-radius: 18px; padding: 16px; font-size: 13px; color: var(--muted); line-height: 1.5;">
+        🛡 <b>Защита статистики:</b> В зачёт идут только реально выкупленные и оплаченные пары (в магазине наличными или при получении). За каждую выкупленную пару начисляется кешбэк <b>+300 бонусов</b>.
+    </div>
+</div>
+
+<div class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('catalog', this)">
+        <span class="nav-icon">👟</span>Каталог
+    </button>
+    <button class="nav-item" onclick="switchTab('game', this)">
+        <span class="nav-icon">🎰</span>Бонус-игра
+    </button>
+    <button class="nav-item" onclick="switchTab('profile', this)">
+        <span class="nav-icon">👤</span>Профиль
+    </button>
+</div>
 
 <div class="modal" id="orderModal">
     <div class="modal-content">
         <span class="close-modal" onclick="closeModal()">✕</span>
         <div class="brand" id="mBrand">BRAND</div>
-        <h2 id="mTitle" style="margin: 4px 0;">Model Name</h2>
+        <h2 id="mTitle" style="margin: 2px 0;">Model Name</h2>
         <div class="price" id="mPrice">15 990 ₽</div>
-        <div style="font-size: 13px; color: var(--muted);">Выберите размер (EU):</div>
+        
+        <div style="font-size: 12px; color: var(--muted);">Размер (EU):</div>
         <div class="sizes">
             <div class="size-btn" onclick="selectSize(this, '40')">40 EU</div>
             <div class="size-btn selected" onclick="selectSize(this, '41')">41 EU</div>
@@ -72,90 +135,7 @@
             <div class="size-btn" onclick="selectSize(this, '44')">44 EU</div>
             <div class="size-btn" onclick="selectSize(this, '45')">45 EU</div>
         </div>
-        <input type="text" id="clientPhone" placeholder="Ваш @username или телефон">
-        <button class="btn-primary" onclick="submitOrder()">Оформить заказ</button>
-    </div>
-</div>
 
-<script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
-
-    const products = [
-        { id: 1, brand: 'Nike', title: 'Air Force 1 Low Panda', price: '14 900 ₽', tag: 'HIT', bg: 'linear-gradient(135deg, #1e293b, #334155)' },
-        { id: 2, brand: 'Jordan', title: 'Air Jordan 1 Retro High', price: '24 500 ₽', tag: 'LIMITED', bg: 'linear-gradient(135deg, #450a0a, #991b1b)' },
-        { id: 3, brand: 'NB', title: 'New Balance 9060 Grey', price: '19 800 ₽', tag: 'TOP', bg: 'linear-gradient(135deg, #1e1b4b, #4338ca)' },
-        { id: 4, brand: 'Nike', title: 'SB Dunk Low Travis', price: '32 400 ₽', tag: 'RARE', bg: 'linear-gradient(135deg, #27272a, #52525b)' },
-        { id: 5, brand: 'Jordan', title: 'Air Jordan 4 Military', price: '28 900 ₽', tag: 'NEW', bg: 'linear-gradient(135deg, #064e3b, #047857)' },
-        { id: 6, brand: 'NB', title: 'New Balance 550 White', price: '15 200 ₽', tag: 'SALE', bg: 'linear-gradient(135deg, #311042, #701a75)' }
-    ];
-
-    let currentProduct = null;
-    let selectedSize = '41';
-
-    function renderCatalog(filter) {
-        const grid = document.getElementById('catalog');
-        grid.innerHTML = '';
-        const list = filter === 'all' ? products : products.filter(p => p.brand === filter);
-        list.forEach(p => {
-            grid.innerHTML += `
-                <div class="card">
-                    <div>
-                        <div class="sneaker-banner" style="background: ${p.bg}">
-                            <span class="tag">${p.tag}</span>
-                            👟
-                        </div>
-                        <div class="brand">${p.brand}</div>
-                        <div class="title">${p.title}</div>
-                    </div>
-                    <div>
-                        <div class="price">${p.price}</div>
-                        <button class="btn-select" onclick="openModal(${p.id})">Выбрать размер</button>
-                    </div>
-                </div>
-            `;
-        });
-    }
-
-    function filterItems(brand, btn) {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        renderCatalog(brand);
-    }
-
-    function openModal(id) {
-        currentProduct = products.find(p => p.id === id);
-        document.getElementById('mBrand').innerText = currentProduct.brand;
-        document.getElementById('mTitle').innerText = currentProduct.title;
-        document.getElementById('mPrice').innerText = currentProduct.price;
-        document.getElementById('orderModal').classList.add('open');
-    }
-
-    function closeModal() {
-        document.getElementById('orderModal').classList.remove('open');
-    }
-
-    function selectSize(el, size) {
-        document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
-        el.classList.add('selected');
-        selectedSize = size;
-    }
-
-    function submitOrder() {
-        const contact = document.getElementById('clientPhone').value.trim();
-        if (!contact) {
-            alert('Укажите @username или телефон!');
-            return;
-        }
-        tg.sendData(JSON.stringify({
-            model: currentProduct.title,
-            price: currentProduct.price,
-            size: selectedSize,
-            contact: contact
-        }));
-    }
-
-    renderCatalog('all');
-</script>
-</body>
-</html>
+        <div style="font-size: 12px; color: var(--muted);">Способ получения и оплаты:</div>
+        <div class="pay-grid">
+            <div class="pay-btn selected" onclick="selectPay(this, 'Самовывоз (Наличные на месте)')">🏪 В магазине (Наличные)</div>
