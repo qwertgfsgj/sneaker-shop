@@ -3,50 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>KICKS VAULT — Sneaker Store</title>
-    <script src="https://telegram.org"></script>
+    <title>KICKS VAULT</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
             --bg: #0b0b0e;
-            --card: #15151b;
+            --card: #15151c;
             --accent: #00f0ff;
-            --accent-grad: linear-gradient(135deg, #00f0ff 0%, #7000ff 100%);
+            --grad: linear-gradient(135deg, #00f0ff 0%, #7000ff 100%);
             --text: #ffffff;
             --muted: #8e8e9a;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-        body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 90px; }
-        
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .logo { font-size: 22px; font-weight: 900; letter-spacing: 1.5px; background: var(--accent-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .badge { background: rgba(0, 240, 255, 0.12); color: var(--accent); padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
-
-        .filters { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 18px; scrollbar-width: none; }
-        .filter-btn { background: var(--card); border: 1px solid #252530; color: var(--muted); padding: 8px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: 0.2s; }
-        .filter-btn.active { background: var(--accent-grad); color: #fff; border-color: transparent; }
-
+        body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 80px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .logo { font-size: 22px; font-weight: 900; letter-spacing: 1.5px; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .badge { background: rgba(0, 240, 255, 0.12); color: var(--accent); padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+        .filters { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; scrollbar-width: none; }
+        .filter-btn { background: var(--card); border: 1px solid #252532; color: var(--muted); padding: 8px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+        .filter-btn.active { background: var(--grad); color: #fff; border-color: transparent; }
         .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .card { background: var(--card); border-radius: 18px; padding: 12px; border: 1px solid #22222c; display: flex; flex-direction: column; justify-content: space-between; }
-        .card-img { width: 100%; height: 110px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; background: #1e1e26; }
-        .brand { font-size: 11px; color: var(--accent); text-transform: uppercase; font-weight: 700; }
-        .title { font-size: 14px; font-weight: 700; margin: 4px 0; line-height: 1.2; }
+        .card { background: var(--card); border-radius: 18px; padding: 12px; border: 1px solid #232330; display: flex; flex-direction: column; justify-content: space-between; }
+        .sneaker-banner { width: 100%; height: 105px; border-radius: 12px; margin-bottom: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 36px; position: relative; overflow: hidden; }
+        .tag { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.55); font-size: 10px; padding: 3px 7px; border-radius: 8px; font-weight: 700; color: #fff; }
+        .brand { font-size: 11px; color: var(--accent); text-transform: uppercase; font-weight: 800; }
+        .title { font-size: 14px; font-weight: 700; margin: 4px 0; line-height: 1.25; }
         .price { font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 10px; }
-        .btn-select { width: 100%; padding: 9px; border-radius: 10px; border: none; background: #23232e; color: #fff; font-weight: 600; font-size: 13px; cursor: pointer; }
-        .btn-select:active { transform: scale(0.97); }
-
-        /* Modal */
+        .btn-select { width: 100%; padding: 10px; border-radius: 11px; border: none; background: #242432; color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
         .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 100; align-items: flex-end; }
         .modal.open { display: flex; }
-        .modal-content { background: #16161d; width: 100%; border-radius: 24px 24px 0 0; padding: 24px 20px; border-top: 1px solid #2c2c38; animation: slideUp 0.25s ease; }
-        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-        
-        .sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0; }
-        .size-btn { background: #22222b; border: 1px solid #30303c; color: #fff; padding: 10px; border-radius: 10px; font-weight: 700; text-align: center; cursor: pointer; }
-        .size-btn.selected { border-color: var(--accent); background: rgba(0, 240, 255, 0.15); color: var(--accent); }
-
-        input { width: 100%; background: #22222b; border: 1px solid #323240; padding: 13px; border-radius: 12px; color: #fff; font-size: 14px; margin-bottom: 12px; outline: none; }
-        .btn-primary { width: 100%; padding: 14px; border-radius: 14px; border: none; background: var(--accent-grad); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; }
-        .close-modal { float: right; color: var(--muted); font-size: 20px; cursor: pointer; }
+        .modal-content { background: #16161f; width: 100%; border-radius: 24px 24px 0 0; padding: 24px 20px; border-top: 1px solid #2e2e3d; }
+        .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+        .size-btn { background: #22222e; border: 1px solid #323242; color: #fff; padding: 11px; border-radius: 10px; font-weight: 700; text-align: center; cursor: pointer; }
+        .size-btn.selected { border-color: var(--accent); background: rgba(0, 240, 255, 0.16); color: var(--accent); }
+        input { width: 100%; background: #22222e; border: 1px solid #343446; padding: 14px; border-radius: 12px; color: #fff; font-size: 14px; margin-bottom: 12px; outline: none; }
+        .btn-primary { width: 100%; padding: 15px; border-radius: 14px; border: none; background: var(--grad); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; }
+        .close-modal { float: right; color: var(--muted); font-size: 22px; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -71,18 +63,16 @@
         <div class="brand" id="mBrand">BRAND</div>
         <h2 id="mTitle" style="margin: 4px 0;">Model Name</h2>
         <div class="price" id="mPrice">15 990 ₽</div>
-        
-        <div style="font-size: 13px; color: var(--muted); margin-top: 10px;">Выберите размер (EU):</div>
-        <div class="sizes" id="sizeGrid">
-            <div class="size-btn" onclick="selectSize(this, '40')">40</div>
-            <div class="size-btn selected" onclick="selectSize(this, '41')">41</div>
-            <div class="size-btn" onclick="selectSize(this, '42')">42</div>
-            <div class="size-btn" onclick="selectSize(this, '43')">43</div>
-            <div class="size-btn" onclick="selectSize(this, '44')">44</div>
-            <div class="size-btn" onclick="selectSize(this, '45')">45</div>
+        <div style="font-size: 13px; color: var(--muted);">Выберите размер (EU):</div>
+        <div class="sizes">
+            <div class="size-btn" onclick="selectSize(this, '40')">40 EU</div>
+            <div class="size-btn selected" onclick="selectSize(this, '41')">41 EU</div>
+            <div class="size-btn" onclick="selectSize(this, '42')">42 EU</div>
+            <div class="size-btn" onclick="selectSize(this, '43')">43 EU</div>
+            <div class="size-btn" onclick="selectSize(this, '44')">44 EU</div>
+            <div class="size-btn" onclick="selectSize(this, '45')">45 EU</div>
         </div>
-
-        <input type="text" id="clientPhone" placeholder="Ваш телефон или @username для связи">
+        <input type="text" id="clientPhone" placeholder="Ваш @username или телефон">
         <button class="btn-primary" onclick="submitOrder()">Оформить заказ</button>
     </div>
 </div>
@@ -92,25 +82,29 @@
     tg.expand();
 
     const products = [
-        { id: 1, brand: 'Nike', title: 'Air Force 1 Low Panda', price: '14 900 ₽', img: 'https://unsplash.com' },
-        { id: 2, brand: 'Jordan', title: 'Air Jordan 1 Retro High', price: '24 500 ₽', img: 'https://unsplash.com' },
-        { id: 3, brand: 'NB', title: 'New Balance 9060 Grey', price: '19 800 ₽', img: 'https://unsplash.com' },
-        { id: 4, brand: 'Nike', title: 'Dunk Low Retro SB', price: '16 400 ₽', img: 'https://unsplash.com' },
-        { id: 5, brand: 'Jordan', title: 'Air Jordan 4 Military', price: '28 900 ₽', img: 'https://unsplash.com' },
-        { id: 6, brand: 'NB', title: 'New Balance 550 White', price: '15 200 ₽', img: 'https://unsplash.com' }
+        { id: 1, brand: 'Nike', title: 'Air Force 1 Low Panda', price: '14 900 ₽', tag: 'HIT', bg: 'linear-gradient(135deg, #1e293b, #334155)' },
+        { id: 2, brand: 'Jordan', title: 'Air Jordan 1 Retro High', price: '24 500 ₽', tag: 'LIMITED', bg: 'linear-gradient(135deg, #450a0a, #991b1b)' },
+        { id: 3, brand: 'NB', title: 'New Balance 9060 Grey', price: '19 800 ₽', tag: 'TOP', bg: 'linear-gradient(135deg, #1e1b4b, #4338ca)' },
+        { id: 4, brand: 'Nike', title: 'SB Dunk Low Travis', price: '32 400 ₽', tag: 'RARE', bg: 'linear-gradient(135deg, #27272a, #52525b)' },
+        { id: 5, brand: 'Jordan', title: 'Air Jordan 4 Military', price: '28 900 ₽', tag: 'NEW', bg: 'linear-gradient(135deg, #064e3b, #047857)' },
+        { id: 6, brand: 'NB', title: 'New Balance 550 White', price: '15 200 ₽', tag: 'SALE', bg: 'linear-gradient(135deg, #311042, #701a75)' }
     ];
 
     let currentProduct = null;
     let selectedSize = '41';
 
-    function renderCatalog(filter = 'all') {
+    function renderCatalog(filter) {
         const grid = document.getElementById('catalog');
         grid.innerHTML = '';
-        products.filter(p => filter === 'all' || p.brand === filter).forEach(p => {
+        const list = filter === 'all' ? products : products.filter(p => p.brand === filter);
+        list.forEach(p => {
             grid.innerHTML += `
                 <div class="card">
                     <div>
-                        <img src="${p.img}" class="card-img" alt="${p.title}">
+                        <div class="sneaker-banner" style="background: ${p.bg}">
+                            <span class="tag">${p.tag}</span>
+                            👟
+                        </div>
                         <div class="brand">${p.brand}</div>
                         <div class="title">${p.title}</div>
                     </div>
@@ -150,19 +144,18 @@
     function submitOrder() {
         const contact = document.getElementById('clientPhone').value.trim();
         if (!contact) {
-            alert('Укажите контакт для связи!');
+            alert('Укажите @username или телефон!');
             return;
         }
-        const payload = {
+        tg.sendData(JSON.stringify({
             model: currentProduct.title,
             price: currentProduct.price,
             size: selectedSize,
             contact: contact
-        };
-        tg.sendData(JSON.stringify(payload));
+        }));
     }
 
-    renderCatalog();
+    renderCatalog('all');
 </script>
 </body>
 </html>
