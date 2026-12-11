@@ -1,11 +1,13 @@
-const tg = window.Telegram.WebApp;
-tg.expand();
+const tg = window.Telegram ? window.Telegram.WebApp : null;
+if (tg) {
+    tg.expand();
+}
 
 const urlParams = new URLSearchParams(window.location.search);
 const verifiedOrders = parseInt(urlParams.get('orders') || '0');
 const serverBonus = parseInt(urlParams.get('bonus') || '0');
 
-if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
     document.getElementById('userNameDisplay').innerText = tg.initDataUnsafe.user.first_name;
 }
 
@@ -135,14 +137,14 @@ function playGame() {
     const box = document.getElementById('rouletteBox');
     btn.disabled = true;
 
-    const prizes =;
     let ticks = 0;
     const interval = setInterval(() => {
-        box.innerText = '🎲 +' + prizes[Math.floor(Math.random() * prizes.length)] + ' Б';
+        const rndWin = (Math.floor(Math.random() * 5) + 1) * 50;
+        box.innerText = '🎲 +' + rndWin + ' Б';
         ticks++;
         if (ticks > 15) {
             clearInterval(interval);
-            const win = prizes[Math.floor(Math.random() * prizes.length)];
+            const win = (Math.floor(Math.random() * 5) + 1) * 50;
             box.innerText = `🎉 ВЫИГРЫШ: +${win} Б!`;
             localBonus += win;
             localStorage.setItem('kv_bonus', localBonus);
@@ -163,14 +165,16 @@ function submitOrder() {
         localBonus -= usedBonusAmount;
         localStorage.setItem('kv_bonus', localBonus);
     }
-    tg.sendData(JSON.stringify({
-        model: currentProduct.title,
-        price: finalPrice.toLocaleString('ru-RU') + ' ₽',
-        size: selectedSize,
-        pay_method: selectedPay,
-        bonus_used: usedBonusAmount,
-        contact: contact
-    }));
+    if (tg) {
+        tg.sendData(JSON.stringify({
+            model: currentProduct.title,
+            price: finalPrice.toLocaleString('ru-RU') + ' ₽',
+            size: selectedSize,
+            pay_method: selectedPay,
+            bonus_used: usedBonusAmount,
+            contact: contact
+        }));
+    }
 }
 
 renderCatalog('all');
