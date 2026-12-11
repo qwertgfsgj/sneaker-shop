@@ -1,1 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KICKSVAULT</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        :root { --bg: #0f0f11; --card: #1a1a1e; --accent: #ccff00; --text: #fff; --sub: #8e8e93; --border: #2c2c32; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+        .header { padding: 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: #0f0f11ee; z-index: 10; border-bottom: 1px solid var(--border); }
+        .logo { font-weight: 900; font-size: 20px; }
+        .logo span { color: var(--accent); }
+        .bonus { background: var(--card); border: 1px solid var(--border); padding: 6px 12px; border-radius: 20px; font-size: 13px; color: var(--accent); font-weight: 600; }
+        .banner { margin: 16px; padding: 20px; border-radius: 18px; background: linear-gradient(135deg, #232526, #1a1a1e); border: 1px solid var(--border); }
+        .banner h2 { font-size: 20px; margin-bottom: 6px; }
+        .banner p { color: var(--sub); font-size: 13px; margin-bottom: 12px; }
+        .btn-accent { background: var(--accent); color: #000; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 13px; }
+        .filters { display: flex; gap: 8px; padding: 0 16px 16px; overflow-x: auto; }
+        .f-btn { background: var(--card); color: var(--sub); border: 1px solid var(--border); padding: 8px 14px; border-radius: 12px; font-size: 13px; white-space: nowrap; }
+        .f-btn.active { background: var(--accent); color: #000; font-weight: 700; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px; }
+        .card { background: var(--card); border-radius: 16px; padding: 12px; border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; }
+        .card img { width: 100%; height: 110px; object-fit: cover; border-radius: 10px; margin-bottom: 8px; background: #242429; }
+        .brand { font-size: 11px; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+        .title { font-size: 14px; font-weight: 600; margin: 4px 0 8px; }
+        .bottom { display: flex; justify-content: space-between; align-items: center; }
+        .price { font-size: 15px; font-weight: 800; }
+        .add { background: #2c2c32; color: #fff; border: none; width: 32px; height: 32px; border-radius: 10px; font-size: 18px; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .cart-list { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .c-item { display: flex; align-items: center; gap: 12px; background: var(--card); padding: 12px; border-radius: 14px; border: 1px solid var(--border); }
+        .c-item img { width: 55px; height: 55px; object-fit: cover; border-radius: 8px; }
+        .del { background: #ff3b3022; color: #ff3b30; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; }
+        .box { margin: 16px; background: var(--card); padding: 16px; border-radius: 16px; border: 1px solid var(--border); }
+        .row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; color: var(--sub); }
+        .row.tot { color: #fff; font-size: 18px; font-weight: 800; border-top: 1px solid var(--border); padding-top: 10px; }
+        .promo { display: flex; gap: 8px; margin: 0 16px; }
+        .promo input { flex: 1; background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 12px; color: #fff; }
+        .promo button { background: #2c2c32; color: #fff; border: none; padding: 0 16px; border-radius: 12px; }
+        .avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--accent); color: #000; font-size: 26px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+        .modal { position: fixed; inset: 0; background: #000000cc; display: none; align-items: flex-end; z-index: 50; }
+        .modal.open { display: flex; }
+        .m-body { background: var(--card); width: 100%; border-radius: 20px 20px 0 0; padding: 20px; }
+        .sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0; }
+        .s-btn { background: #242429; color: #fff; border: 1px solid var(--border); padding: 12px; border-radius: 10px; font-weight: 700; }
+        .s-btn.sel { background: var(--accent); color: #000; }
+        .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1a1a1ef5; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0 16px; }
+        .n-btn { background: none; border: none; color: var(--sub); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; }
+        .n-btn.active { color: var(--accent); }
+        .badge { position: absolute; top: -2px; right: -8px; background: var(--accent); color: #000; font-size: 10px; font-weight: 800; padding: 2px 5px; border-radius: 10px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">KICKS<span>VAULT</span></div>
+        <div class="bonus">⚡ 500 ₽ бонусов</div>
+    </div>
 
+    <div id="p-home" class="page active">
+        <div class="banner">
+            <h2>Новая коллекция</h2>
+            <p>Оригинальные кроссовки Poizon. Скидка 10% по коду START</p>
+            <button class="btn-accent" onclick="copyPromo()">Скопировать START</button>
+        </div>
+        <div class="filters">
+            <button class="f-btn active" onclick="filterItems('all', this)">Все</button>
+            <button class="f-btn" onclick="filterItems('Nike', this)">Nike</button>
+            <button class="f-btn" onclick="filterItems('Adidas', this)">Adidas</button>
+            <button class="f-btn" onclick="filterItems('Jordan', this)">Jordan</button>
+        </div>
+        <div class="grid" id="catalog"></div>
+    </div>
+
+    <div id="p-cart" class="page">
+        <div class="cart-list" id="cart-items"></div>
+        <div id="cart-ctrl" style="display:none">
+            <div class="promo">
+                <input type="text" id="promo-in" placeholder="Промокод START">
+                <button onclick="applyPromo()">ОК</button>
+            </div>
+            <div class="box">
+                <div class="row"><span>Сумма</span><span id="sub-p">0 ₽</span></div>
+                <div class="row"><span>Скидка</span><span id="disc-p" style="color:var(--accent)">0 ₽</span></div>
+                <div class="row tot"><span>Итого</span><span id="tot-p">0 ₽</span></div>
+                <button class="btn-accent" style="width:100%;margin-top:12px;padding:14px;font-size:16px" onclick="sendOrder()">Оформить заказ</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="p-prof" class="page">
+        <div class="box" style="text-align:center">
+            <div class="avatar" id="u-ava">U</div>
+            <h3 id="u-name">Покупатель</h3>
+            <p id="u-id" style="color:var(--sub);font-size:12px;margin-top:4px">ID: —</p>
+        </div>
+        <div class="grid">
+            <div class="box" style="margin:0;text-align:center"><b style="color:var(--accent);font-size:18px">500 ₽</b><p style="font-size:12px;color:var(--sub)">Кэшбэк</p></div>
+            <div class="box" style="margin:0;text-align:center"><b id="o-cnt" style="color:var(--accent);font-size:18px">0</b><p style="font-size:12px;color:var(--sub)">Заказов</p></div>
+        </div>
+        <div class="box" onclick="tg.showAlert('Все пары проходят проверку Legit Check на оригинальность.')">🛡 Гарантия оригинала</div>
+        <div class="box" onclick="tg.showAlert('Доставка СДЭК по всей России за 2-5 дней.')">🚚 Условия доставки</div>
+    </div>
+
+    <div class="modal" id="s-modal">
+        <div class="m-body">
+            <h3 id="m-title">Размер (EU)</h3>
+            <div class="sizes" id="s-grid"></div>
+            <button class="btn-accent" style="width:100%;padding:14px" onclick="confirmAdd()">Добавить в корзину</button>
+            <button style="width:100%;background:none;border:none;color:var(--sub);margin-top:10px" onclick="closeModal()">Отмена</button>
+        </div>
+    </div>
+
+    <div class="nav">
+        <button class="n-btn active" onclick="tab('home', this)"><span>👟</span>Каталог</button>
+        <button class="n-btn" onclick="tab('cart', this)"><span>🛍</span>Корзина<span class="badge" id="badge">0</span></button>
+        <button class="n-btn" onclick="tab('prof', this)"><span>👤</span>Профиль</button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
