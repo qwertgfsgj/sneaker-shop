@@ -33,7 +33,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 local_file = "model_v4_ru.pt"
 if not os.path.isfile(local_file):
     torch.hub.download_url_to_file(
-        "https://silero.ai",
+        "https://models.silero.ai/models/tts/ru/v4_ru.pt" ,
         local_file
     )
 
